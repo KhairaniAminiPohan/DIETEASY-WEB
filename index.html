@@ -1,999 +1,1118 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DietEasy - Multi-Date & AI Snap Calorie Tracker</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Google Fonts Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        brand: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
-                        }
-                    }
-                }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DietEasy — Multi-Date & AI Snap Calorie Tracker</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Google Fonts Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46'
             }
+          }
         }
-    </script>
-    <style>
-        @keyframes scanline {
-            0% { top: 0%; opacity: 0; }
-            15% { opacity: 1; }
-            85% { opacity: 1; }
-            100% { top: 100%; opacity: 0; }
-        }
-        .animate-scan {
-            animation: scanline 1.6s ease-in-out infinite;
-        }
-    </style>
+      }
+    };
+  </script>
+
+  <style>
+    @keyframes scanLine {
+      0% { top: 8%; opacity: 0.9; }
+      50% { top: 88%; opacity: 1; }
+      100% { top: 8%; opacity: 0.9; }
+    }
+    .animate-scan {
+      animation: scanLine 1.8s ease-in-out infinite;
+    }
+  </style>
 </head>
-<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 antialiased">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen">
 
-    <!-- ================= 1. LOGIN / AUTH SCREEN ================= -->
-    <div id="authScreen" class="w-full max-w-sm bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100 text-center my-auto">
-        <div class="w-12 h-12 bg-brand-500 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-md shadow-brand-500/20">
-            <i data-lucide="salad" class="w-6 h-6"></i>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg transition-all">
+    <span id="toastMessage">Pesan</span>
+  </div>
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-50 via-white to-teal-50">
+    <div class="w-full max-w-4xl bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden grid md:grid-cols-2">
+      <!-- Left Visual Banner -->
+      <div class="relative hidden md:flex flex-col justify-between p-8 text-white bg-brand-700">
+        <img
+          src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80"
+          alt="Mangkuk makanan sehat penuh sayur dan nutrisi"
+          class="absolute inset-0 w-full h-full object-cover opacity-35"
+        />
+        <div class="relative z-10 flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center">
+            <i data-lucide="sprout" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <span class="text-lg font-extrabold tracking-tight block leading-none">DietEasy</span>
+            <span class="text-xs text-emerald-100">Smart Nutrition & AI Snap</span>
+          </div>
         </div>
-        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">DietEasy</h1>
-        <p class="text-xs text-gray-400 mt-1 mb-6">Hitung kalori &amp; nutrisi harianmu dengan foto atau manual</p>
 
-        <!-- Toggle Login / Register -->
-        <div class="flex bg-gray-100 p-1 rounded-xl mb-5 text-xs font-semibold">
-            <button id="tabBtnLogin" onclick="toggleAuth('login')" class="flex-1 py-1.5 rounded-lg bg-white text-brand-700 shadow-sm transition">Masuk</button>
-            <button id="tabBtnRegister" onclick="toggleAuth('register')" class="flex-1 py-1.5 rounded-lg text-gray-500 hover:text-gray-800 transition">Daftar</button>
+        <div class="relative z-10 space-y-3">
+          <span class="inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur">
+            Prototipe Web RPL • Multi-Tanggal
+          </span>
+          <h2 class="text-2xl font-bold leading-snug">
+            Catat kalori harian lebih cepat dengan foto makanan & target BMR/TDEE.
+          </h2>
+          <p class="text-sm text-emerald-100 leading-relaxed">
+            Pantau asupan energi, makronutrisi, dan konsumsi air minum tiap tanggal dalam satu tampilan bersih.
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Auth Form -->
+      <div class="p-7 sm:p-9 flex flex-col justify-center">
+        <div class="md:hidden mb-5 rounded-2xl overflow-hidden relative h-36 bg-brand-700">
+          <img
+            src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80"
+            alt="Makanan sehat"
+            class="w-full h-full object-cover opacity-40"
+          />
+          <div class="absolute inset-0 p-4 flex flex-col justify-end text-white">
+            <span class="text-xs uppercase tracking-wider font-semibold text-emerald-100">DietEasy Web</span>
+            <h1 class="text-xl font-extrabold">Catat Kalori & Foto Makanan</h1>
+          </div>
         </div>
 
-        <form id="formLogin" onsubmit="handleAuth(event)" class="space-y-4 text-left">
-            <div>
-                <label class="block text-xs font-semibold text-gray-500 mb-1">Email / Username</label>
-                <input type="email" id="loginEmail" value="nayla@dieteasy.com" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-gray-500 mb-1">Kata Sandi</label>
-                <input type="password" value="123456" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
-            </div>
-            <button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm shadow-md transition-all active:scale-98">
-                Masuk ke Dashboard
-            </button>
-        </form>
+        <div class="flex gap-2 bg-slate-100 p-1 rounded-xl mb-6">
+          <button id="tabLogin" onclick="switchAuthTab('login')" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-brand-700 shadow-sm transition">
+            Masuk
+          </button>
+          <button id="tabRegister" onclick="switchAuthTab('register')" class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+            Daftar
+          </button>
+        </div>
 
-        <form id="formRegister" onsubmit="handleAuth(event)" class="space-y-4 text-left hidden">
-            <div>
-                <label class="block text-xs font-semibold text-gray-500 mb-1">Nama Lengkap</label>
-                <input type="text" id="regName" placeholder="Nayla Khairani" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-gray-500 mb-1">Email</label>
-                <input type="email" placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
-            </div>
-            <button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm shadow-md transition-all active:scale-98">
-                Buat Akun Baru
-            </button>
+        <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+          <div id="nameFieldGroup" class="hidden">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
+            <input id="authName" type="text" placeholder="Contoh: Khairani Amini"
+              class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+            <input id="authEmail" type="email" required value="khairani@dieteasy.app"
+              class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Sandi</label>
+            <input id="authPassword" type="password" required value="123456"
+              class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
+          </div>
+
+          <button type="submit" id="authSubmitBtn"
+            class="w-full rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 text-sm shadow-md shadow-brand-600/20 transition">
+            Masuk ke Dashboard
+          </button>
         </form>
+      </div>
     </div>
+  </div>
 
+  <!-- MAIN APP -->
+  <div id="appScreen" class="hidden min-h-screen flex flex-col">
+    <!-- Top Navbar -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center">
+            <i data-lucide="utensils" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="font-extrabold text-slate-900 text-base leading-none block">DietEasy</span>
+            <span class="text-xs text-slate-500">Halo, <strong id="displayUserName" class="text-brand-700">Pengguna</strong></span>
+          </div>
+        </div>
 
-    <!-- ================= 2. MAIN APP DASHBOARD ================= -->
-    <div id="appLayout" class="w-full max-w-xl hidden space-y-4 my-4">
-        
-        <!-- Header Navigasi Pengguna -->
-        <header class="bg-white p-4 rounded-2xl border border-gray-100 flex justify-between items-center shadow-sm">
+        <!-- Multi-Date Controls -->
+        <div class="flex items-center gap-1.5 bg-slate-100 rounded-xl p-1">
+          <button onclick="changeDate(-1)" title="Hari Sebelumnya" class="p-1.5 rounded-lg hover:bg-white text-slate-600 transition">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <input id="datePicker" type="date" onchange="onDatePickerChange(this.value)"
+            class="bg-transparent text-xs sm:text-sm font-semibold text-slate-700 px-1.5 focus:outline-none" />
+          <button onclick="changeDate(1)" title="Hari Berikutnya" class="p-1.5 rounded-lg hover:bg-white text-slate-600 transition">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+          <button onclick="goToday()" class="ml-1 px-2.5 py-1 rounded-lg bg-white text-xs font-semibold text-brand-700 shadow-sm hover:bg-brand-50 transition">
+            Hari Ini
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="resetDemoData()" title="Reset Data Demo" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
+            Reset
+          </button>
+          <button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">
+            Keluar
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-slate-100">
+        <button data-nav="overview" onclick="switchNav('overview')" class="nav-btn flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-brand-600 text-brand-700 whitespace-nowrap">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Ringkasan
+        </button>
+        <button data-nav="snap" onclick="switchNav('snap')" class="nav-btn flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+          <i data-lucide="camera" class="w-4 h-4"></i> Foto AI
+        </button>
+        <button data-nav="bmr" onclick="switchNav('bmr')" class="nav-btn flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+          <i data-lucide="calculator" class="w-4 h-4"></i> BMR & TDEE
+        </button>
+        <button data-nav="log" onclick="switchNav('log')" class="nav-btn flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+          <i data-lucide="book-open" class="w-4 h-4"></i> Food Log
+        </button>
+      </div>
+    </header>
+
+    <!-- Content Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+      <!-- SECTION 1: OVERVIEW -->
+      <section id="sec-overview" class="space-y-6">
+        <!-- Hero Banner with Image -->
+        <div class="relative rounded-3xl overflow-hidden bg-slate-900 text-white shadow-md">
+          <img
+            src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1200&q=80"
+            alt="Hidangan sehat bergizi seimbang"
+            class="w-full h-44 sm:h-52 object-cover opacity-45"
+          />
+          <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-900/60 to-transparent p-5 sm:p-7 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span id="activeDateBadge" class="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur px-3 py-1 text-xs font-medium">
+                <i data-lucide="calendar" class="w-3.5 h-3.5"></i> Tanggal Aktif
+              </span>
+              <button onclick="switchNav('snap')" class="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white px-3.5 py-1.5 text-xs font-semibold shadow transition">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i> Scan Foto Makanan
+              </button>
+            </div>
+            <div>
+              <h1 class="text-xl sm:text-2xl font-extrabold">Pantau Asupan Kalori & Hidrasi Harian</h1>
+              <p class="text-xs sm:text-sm text-slate-200 mt-0.5">
+                Target harian saat ini: <strong id="heroTargetCal" class="text-emerald-300">2000</strong> kkal
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
+              <span>KALORI TERKONSUMSI</span>
+              <i data-lucide="flame" class="w-4 h-4 text-orange-500"></i>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="statConsumed" class="text-2xl font-extrabold text-slate-900">0</span>
+              <span class="text-xs text-slate-500">/ <span id="statTarget">2000</span> kkal</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-3">
+              <div id="calorieProgressBar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="statRemainingText" class="text-xs text-slate-500 mt-2">Sisa 2000 kkal (0%)</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
+              <span>MAKRONUTRISI HARI INI</span>
+              <i data-lucide="pie-chart" class="w-4 h-4 text-brand-600"></i>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center pt-1">
+              <div class="rounded-xl bg-amber-50 p-2">
+                <span class="block text-[11px] text-amber-700 font-medium">Karbo</span>
+                <span id="statCarbs" class="text-sm font-bold text-slate-900">0g</span>
+              </div>
+              <div class="rounded-xl bg-emerald-50 p-2">
+                <span class="block text-[11px] text-emerald-700 font-medium">Protein</span>
+                <span id="statProtein" class="text-sm font-bold text-slate-900">0g</span>
+              </div>
+              <div class="rounded-xl bg-sky-50 p-2">
+                <span class="block text-[11px] text-sky-700 font-medium">Lemak</span>
+                <span id="statFat" class="text-sm font-bold text-slate-900">0g</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Water Card with Visual -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-brand-500 text-white font-bold flex items-center justify-center shadow-sm">
-                    <i data-lucide="salad" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-1.5">
-                        <h2 class="text-sm font-bold text-gray-800">DietEasy</h2>
-                        <span class="text-[10px] bg-brand-50 text-brand-700 font-semibold px-2 py-0.5 rounded-full border border-brand-100">AI Snap</span>
-                    </div>
-                    <p class="text-[11px] text-gray-400">Pengguna: <span id="userNameDisplay" class="font-semibold text-brand-600">Nayla Khairani</span></p>
-                </div>
+              <img
+                src="https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=240&q=80"
+                alt="Air minum segar"
+                class="w-14 h-14 rounded-xl object-cover shrink-0 border border-sky-100"
+              />
+              <div>
+                <span class="text-xs font-semibold text-sky-700 block">HIDRASI HARIAN</span>
+                <span id="statWaterText" class="text-xl font-extrabold text-slate-900">0 / 8 Gelas</span>
+                <span id="statWaterMl" class="block text-xs text-slate-500">0 ml dari 2000 ml</span>
+              </div>
             </div>
-            <button onclick="logout()" class="text-xs text-red-500 hover:bg-red-50 font-medium px-3 py-1.5 rounded-lg transition">
-                Keluar
-            </button>
-        </header>
-
-        <!-- NAVIGASI TANGGAL (MULTI-DATE PICKER) -->
-        <div class="bg-white p-3 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1">
-                <button onclick="changeDate(-1)" class="p-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 transition" title="Hari Sebelumnya">
-                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                </button>
-                <input type="date" id="datePicker" onchange="onDateChange(event)" class="text-xs font-bold text-gray-800 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-brand-500">
-                <button onclick="changeDate(1)" class="p-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 transition" title="Hari Berikutnya">
-                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                </button>
+            <div class="flex items-center gap-2 mt-3">
+              <button onclick="updateWater(-1)" class="flex-1 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                - 1 Gelas
+              </button>
+              <button onclick="updateWater(1)" class="flex-1 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-xs font-semibold text-white transition">
+                + 1 Gelas (250 ml)
+              </button>
             </div>
-            <button onclick="goToday()" class="text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 px-3 py-1 rounded-xl transition">
-                Hari Ini
-            </button>
+          </div>
         </div>
 
-        <!-- Menu Tab Navigasi Utama -->
-        <div class="grid grid-cols-4 gap-1 bg-gray-200/60 p-1 rounded-2xl text-[11px] sm:text-xs font-semibold text-gray-600">
-            <button onclick="switchTab('ringkasan')" id="tabBtnRingkasan" class="py-2 px-1 rounded-xl bg-white text-brand-700 shadow-sm transition flex items-center justify-center gap-1">
-                <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i>
-                <span>Ringkasan</span>
+        <!-- Recent Meals Preview -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-slate-900">Catatan Makanan Tanggal Ini</h2>
+            <button onclick="switchNav('log')" class="text-xs font-semibold text-brand-700 hover:underline">
+              Lihat Semua →
             </button>
-            <button onclick="switchTab('foto')" id="tabBtnFoto" class="py-2 px-1 rounded-xl hover:text-gray-900 transition flex items-center justify-center gap-1">
-                <i data-lucide="camera" class="w-3.5 h-3.5 text-brand-600"></i>
-                <span>Foto AI</span>
-            </button>
-            <button onclick="switchTab('kalkulator')" id="tabBtnKalkulator" class="py-2 px-1 rounded-xl hover:text-gray-900 transition flex items-center justify-center gap-1">
-                <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
-                <span>BMR</span>
-            </button>
-            <button onclick="switchTab('makanan')" id="tabBtnMakanan" class="py-2 px-1 rounded-xl hover:text-gray-900 transition flex items-center justify-center gap-1">
-                <i data-lucide="utensils" class="w-3.5 h-3.5"></i>
-                <span>Log</span>
-            </button>
+          </div>
+          <div id="overviewFoodList" class="space-y-3"></div>
         </div>
+      </section>
 
-        <!-- TAB 1: DASHBOARD RINGKASAN -->
-        <div id="tabRingkasan" class="space-y-4">
-            <!-- Progress Card Kalori -->
-            <div class="bg-gradient-to-br from-brand-600 to-teal-700 text-white p-5 rounded-3xl shadow-lg relative overflow-hidden">
-                <div class="flex justify-between items-center">
-                    <span class="text-[11px] bg-white/20 px-3 py-0.5 rounded-full font-medium">Target Kalori Tanggal Ini</span>
-                    <button onclick="switchTab('kalkulator')" class="text-[10px] bg-white text-brand-700 px-2.5 py-1 rounded-lg font-bold hover:bg-brand-50 transition">
-                        Atur Target
-                    </button>
-                </div>
-                
-                <div class="mt-3 mb-2">
-                    <div class="flex items-baseline gap-1">
-                        <span id="sisaKaloriText" class="text-3xl sm:text-4xl font-extrabold tracking-tight">2,000</span>
-                        <span class="text-xs text-brand-200 font-normal">/ <span id="targetKaloriText">2,000</span> kcal</span>
-                    </div>
-                </div>
-
-                <!-- Progress Bar -->
-                <div class="w-full bg-white/20 h-2.5 rounded-full overflow-hidden mt-2">
-                    <div id="progressBar" class="bg-white h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
-                </div>
-
-                <div class="flex justify-between text-xs text-brand-100 mt-2.5 font-medium">
-                    <span>Terkonsumsi: <strong id="terkonsumsiText" class="text-white">0 kcal</strong></span>
-                    <span>Progres: <strong id="persenText" class="text-white">0%</strong></span>
-                </div>
+      <!-- SECTION 2: SNAP AI -->
+      <section id="sec-snap" class="hidden space-y-6">
+        <div class="grid lg:grid-cols-2 gap-6">
+          <!-- Left: Camera / Upload / Samples -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Pemindaian Foto Makanan (AI Snap)</h2>
+                <p class="text-xs text-slate-500">Ambil foto, unggah dari galeri, atau pilih sampel hidangan.</p>
+              </div>
+              <span class="rounded-full bg-brand-50 text-brand-700 px-2.5 py-1 text-xs font-semibold">
+                Smart Vision
+              </span>
             </div>
 
-            <!-- Quick Action Banner: Foto Makanan -->
-            <div onclick="switchTab('foto')" class="cursor-pointer bg-gradient-to-r from-emerald-50 to-teal-50 hover:from-emerald-100/80 hover:to-teal-100/80 p-4 rounded-2xl border border-brand-200/70 shadow-sm flex items-center justify-between transition group">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
-                        <i data-lucide="camera" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-xs sm:text-sm font-bold text-gray-800">Malas Mengetik? Foto Makananmu!</h3>
-                        <p class="text-[11px] text-gray-500">Deteksi otomatis jenis makanan &amp; estimasi kalori dari foto.</p>
-                    </div>
+            <!-- Preview Box -->
+            <div class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-video flex items-center justify-center">
+              <video id="cameraVideo" autoplay playsinline class="hidden w-full h-full object-cover"></video>
+              <img id="snapPreviewImg" src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=900&q=80"
+                alt="Pratinjau makanan" class="w-full h-full object-cover" />
+              <div id="scanOverlay" class="hidden absolute inset-0 bg-emerald-950/35">
+                <div class="animate-scan absolute left-0 right-0 h-1 bg-emerald-400 shadow-[0_0_15px_#34d399]"></div>
+                <div class="absolute bottom-3 left-3 rounded-lg bg-slate-950/80 text-emerald-300 px-3 py-1 text-xs font-semibold">
+                  Menganalisis makanan & porsi...
                 </div>
-                <i data-lucide="arrow-right" class="w-4 h-4 text-brand-700 group-hover:translate-x-1 transition"></i>
+              </div>
             </div>
 
-            <!-- Tracker Air Minum -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
-                <div>
-                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
-                        <i data-lucide="droplet" class="w-3 h-3 text-blue-500"></i> Tracker Air Minum
-                    </span>
-                    <p class="text-base font-bold text-gray-800 mt-0.5">
-                        <span id="gelasAir">0</span> <span class="text-xs text-gray-400 font-normal">/ 8 Gelas (<span id="mlAir">0</span> ml)</span>
-                    </p>
-                </div>
-                <div class="flex gap-2">
-                    <button onclick="adjustWater(-1)" class="w-8 h-8 bg-gray-100 hover:bg-gray-200 font-bold text-gray-700 rounded-xl transition">-</button>
-                    <button onclick="adjustWater(1)" class="w-8 h-8 bg-blue-500 hover:bg-blue-600 font-bold text-white rounded-xl shadow transition">+</button>
-                </div>
+            <!-- Camera & Gallery Controls -->
+            <div class="flex flex-wrap gap-2">
+              <button id="btnStartCamera" onclick="startCamera()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">
+                <i data-lucide="video" class="w-4 h-4"></i> Buka Kamera
+              </button>
+              <button id="btnCapturePhoto" onclick="capturePhoto()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition">
+                <i data-lucide="aperture" class="w-4 h-4"></i> Jepret Foto
+              </button>
+              <button id="btnSwitchCamera" onclick="switchCamera()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i> Ganti Kamera
+              </button>
+              <button id="btnStopCamera" onclick="stopCamera()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 transition">
+                Tutup Kamera
+              </button>
+              <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition">
+                <i data-lucide="upload" class="w-4 h-4"></i> Pilih Galeri
+                <input type="file" accept="image/*" onchange="handleFileUpload(event)" class="hidden" />
+              </label>
             </div>
 
-            <!-- Ringkasan Log Makanan Terdaftar -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-3">
-                <div class="flex justify-between items-center">
-                    <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Ringkasan Makanan Tanggal Ini</h3>
-                    <div class="flex gap-2">
-                        <button onclick="switchTab('foto')" class="text-xs text-brand-600 font-semibold hover:underline flex items-center gap-0.5">
-                            <i data-lucide="camera" class="w-3 h-3"></i> Foto
-                        </button>
-                        <span class="text-gray-300">|</span>
-                        <button onclick="switchTab('makanan')" class="text-xs text-gray-500 font-semibold hover:underline">+ Manual</button>
-                    </div>
-                </div>
-                <div id="dashboardFoodList" class="space-y-2">
-                    <!-- Dinamis -->
-                </div>
-            </div>
-        </div>
-
-        <!-- TAB BARU: FOTO MAKANAN (SUPPORT KAMERA HP & WEBCAM LAPTOP) -->
-        <div id="tabFoto" class="hidden space-y-4">
-            <div class="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm space-y-4">
-                <div class="flex items-start justify-between">
-                    <div>
-                        <h3 class="text-base font-bold text-gray-800 flex items-center gap-1.5">
-                            <i data-lucide="scan-line" class="w-4 h-4 text-brand-600"></i>
-                            Scan Foto Makanan
-                        </h3>
-                        <p class="text-xs text-gray-400 mt-0.5">Buka kamera langsung (HP/Laptop) atau pilih foto dari galeri untuk hitung kalori otomatis.</p>
-                    </div>
-                    <span class="text-[10px] font-semibold bg-emerald-50 text-brand-700 px-2 py-1 rounded-lg border border-emerald-100">CV-CNN Model</span>
-                </div>
-
-                <!-- Input File Tersembunyi (Fallback Mobile / Galeri) -->
-                <input type="file" id="cameraInput" accept="image/*" capture="environment" onchange="handleImageUpload(event)" class="hidden">
-                <input type="file" id="galleryInput" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
-
-                <!-- LIVE WEBCAM / CAMERA STREAM (BERJALAN DI LAPTOP & HP) -->
-                <div id="liveCameraBox" class="hidden space-y-3 bg-gray-900 p-3.5 rounded-2xl border border-gray-800 shadow-inner">
-                    <div class="relative rounded-xl overflow-hidden aspect-video bg-black flex items-center justify-center">
-                        <video id="webcamVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
-                        <div class="absolute inset-4 border-2 border-dashed border-brand-400/70 rounded-xl pointer-events-none flex items-end justify-center pb-2">
-                            <span class="bg-black/60 text-white text-[10px] px-2.5 py-0.5 rounded-full">Posisikan makanan di dalam bingkai</span>
-                        </div>
-                    </div>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="switchCameraFacing()" id="btnSwitchCam" class="py-2.5 px-3 bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1" title="Ganti Kamera Depan/Belakang">
-                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button type="button" onclick="captureWebcamPhoto()" class="flex-1 py-2.5 px-3 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl shadow transition flex items-center justify-center gap-1.5">
-                            <i data-lucide="aperture" class="w-4 h-4"></i> Jepret Foto Sekarang
-                        </button>
-                        <button type="button" onclick="stopWebcam()" class="py-2.5 px-3 bg-red-600/90 hover:bg-red-700 text-white text-xs font-semibold rounded-xl transition">
-                            Tutup
-                        </button>
-                    </div>
-                </div>
-                <canvas id="webcamCanvas" class="hidden"></canvas>
-
-                <!-- Area Upload / Kamera -->
-                <div id="uploadDropzone" class="border-2 border-dashed border-brand-200 bg-brand-50/40 rounded-2xl p-5 text-center space-y-3">
-                    <div class="w-12 h-12 rounded-2xl bg-white text-brand-600 shadow-sm flex items-center justify-center mx-auto">
-                        <i data-lucide="camera" class="w-6 h-6"></i>
-                    </div>
-                    <div>
-                        <p class="text-xs font-semibold text-gray-700">Unggah atau Jepret Foto Hidangan</p>
-                        <p class="text-[11px] text-gray-400 mt-0.5">Mendukung kamera HP, webcam laptop, maupun unggah file</p>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2 pt-1">
-                        <button type="button" onclick="openCameraSmart()" class="py-2.5 px-3 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition">
-                            <i data-lucide="camera" class="w-4 h-4"></i> Buka Kamera
-                        </button>
-                        <button type="button" onclick="document.getElementById('galleryInput').click()" class="py-2.5 px-3 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
-                            <i data-lucide="image" class="w-4 h-4 text-brand-600"></i> Pilih Galeri
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Sampel Cepat untuk Demo/Presentasi Dosen -->
-                <div class="pt-1">
-                    <p class="text-[11px] font-semibold text-gray-400 mb-2">Atau coba simulasi foto makanan cepat (Demo):</p>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button type="button" onclick="simulateSampleFood('nasi_goreng')" class="p-2 rounded-xl border border-gray-200 hover:border-brand-500 hover:bg-brand-50/40 text-left transition">
-                            <span class="block text-[11px] font-bold text-gray-800 truncate">Nasi Goreng</span>
-                            <span class="block text-[10px] text-gray-400">~480 kcal</span>
-                        </button>
-                        <button type="button" onclick="simulateSampleFood('gado_gado')" class="p-2 rounded-xl border border-gray-200 hover:border-brand-500 hover:bg-brand-50/40 text-left transition">
-                            <span class="block text-[11px] font-bold text-gray-800 truncate">Gado-Gado</span>
-                            <span class="block text-[10px] text-gray-400">~350 kcal</span>
-                        </button>
-                        <button type="button" onclick="simulateSampleFood('ayam_bakar')" class="p-2 rounded-xl border border-gray-200 hover:border-brand-500 hover:bg-brand-50/40 text-left transition">
-                            <span class="block text-[11px] font-bold text-gray-800 truncate">Ayam Bakar</span>
-                            <span class="block text-[10px] text-gray-400">~320 kcal</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Preview Foto & Animasi Pemindaian -->
-                <div id="previewContainer" class="hidden space-y-3 pt-2 border-t border-gray-100">
-                    <div class="relative rounded-2xl overflow-hidden bg-gray-900 aspect-video flex items-center justify-center border border-gray-200">
-                        <img id="foodPreviewImg" src="" alt="Preview Makanan" class="w-full h-full object-cover">
-                        
-                        <!-- Overlay Scanning -->
-                        <div id="scanningOverlay" class="hidden absolute inset-0 bg-gray-900/60 backdrop-blur-[1px] flex flex-col items-center justify-center text-white p-4">
-                            <div class="absolute left-0 right-0 h-0.5 bg-brand-400 shadow-[0_0_12px_#10b981] animate-scan"></div>
-                            <i data-lucide="loader-2" class="w-7 h-7 animate-spin text-brand-400 mb-2"></i>
-                            <p class="text-xs font-semibold">Menganalisis Citra Makanan...</p>
-                            <p class="text-[10px] text-gray-300 mt-0.5">Ekstraksi fitur &amp; estimasi porsi</p>
-                        </div>
-
-                        <!-- Bounding Box Simulasi Setelah Terdeteksi -->
-                        <div id="detectionBadge" class="hidden absolute top-2.5 left-2.5 bg-brand-600/95 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow flex items-center gap-1">
-                            <i data-lucide="check-circle-2" class="w-3 h-3"></i>
-                            <span id="confidenceText">Terdeteksi (94.8%)</span>
-                        </div>
-                    </div>
-
-                    <!-- Hasil Deteksi AI (Bisa Diedit Pengguna sebelum Disimpan) -->
-                    <div id="aiResultCard" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-bold text-brand-700 uppercase tracking-wider">Hasil Analisis Visual</span>
-                            <span class="text-[10px] text-gray-500">Dapat disesuaikan</span>
-                        </div>
-
-                        <div class="space-y-2.5">
-                            <div>
-                                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Nama Makanan Terdeteksi</label>
-                                <input type="text" id="detectedFoodName" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white text-xs font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            </div>
-
-                            <div class="grid grid-cols-3 gap-2">
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-gray-600 mb-1">Porsi</label>
-                                    <select id="detectedPortion" onchange="recalculatePortionCalories()" class="w-full px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
-                                        <option value="0.5">0.5 Porsi</option>
-                                        <option value="1" selected>1 Porsi</option>
-                                        <option value="1.5">1.5 Porsi</option>
-                                        <option value="2">2 Porsi</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-gray-600 mb-1">Waktu Makan</label>
-                                    <select id="detectedCategory" class="w-full px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
-                                        <option value="Sarapan">Sarapan</option>
-                                        <option value="Makan Siang" selected>Makan Siang</option>
-                                        <option value="Makan Malam">Makan Malam</option>
-                                        <option value="Camilan">Camilan</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-gray-600 mb-1">Kalori (kcal)</label>
-                                    <input type="number" id="detectedCalories" class="w-full px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-xs font-bold text-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
-                                </div>
-                            </div>
-
-                            <!-- Estimasi Makronutrisi -->
-                            <div class="grid grid-cols-3 gap-2 pt-1 text-center">
-                                <div class="bg-white p-2 rounded-xl border border-emerald-100">
-                                    <span class="block text-[10px] text-gray-400">Karbohidrat</span>
-                                    <span id="macroCarb" class="text-xs font-bold text-gray-800">52 g</span>
-                                </div>
-                                <div class="bg-white p-2 rounded-xl border border-emerald-100">
-                                    <span class="block text-[10px] text-gray-400">Protein</span>
-                                    <span id="macroProtein" class="text-xs font-bold text-gray-800">18 g</span>
-                                </div>
-                                <div class="bg-white p-2 rounded-xl border border-emerald-100">
-                                    <span class="block text-[10px] text-gray-400">Lemak</span>
-                                    <span id="macroFat" class="text-xs font-bold text-gray-800">16 g</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex gap-2 pt-1">
-                            <button type="button" onclick="resetPhotoScan()" class="py-2.5 px-3 bg-white hover:bg-gray-50 text-gray-600 border border-gray-200 text-xs font-semibold rounded-xl transition">
-                                Foto Ulang
-                            </button>
-                            <button type="button" onclick="savePhotoFoodLog()" class="flex-1 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl shadow transition flex items-center justify-center gap-1.5">
-                                <i data-lucide="plus-circle" class="w-4 h-4"></i> Simpan ke Log Harian
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- TAB 2: KALKULATOR BMR & TDEE -->
-        <div id="tabKalkulator" class="hidden bg-white p-5 sm:p-6 rounded-3xl border border-gray-100 shadow-sm space-y-4">
+            <!-- Sample Foods with Real Photos -->
             <div>
-                <h3 class="text-base font-bold text-gray-800">Hitung Kebutuhan Kalori (BMR &amp; TDEE)</h3>
-                <p class="text-xs text-gray-400 mt-0.5">Masukkan data tubuh untuk target kalori yang presisi.</p>
+              <p class="text-xs font-semibold text-slate-600 mb-2">Atau klik sampel makanan untuk uji cepat:</p>
+              <div id="sampleFoodGrid" class="grid grid-cols-3 gap-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Right: Result & Save Form -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-slate-900">Hasil Estimasi Nutrisi</h2>
+              <span id="snapConfidence" class="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-xs font-bold">
+                Akurasi 94%
+              </span>
             </div>
 
-            <form onsubmit="hitungBMR(event)" class="space-y-3">
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Jenis Kelamin</label>
-                        <select id="gender" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            <option value="female">Wanita</option>
-                            <option value="male">Pria</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Usia (Tahun)</label>
-                        <input type="number" id="usia" value="20" min="10" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
-                    </div>
-                </div>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Makanan</label>
+                <input id="snapFoodName" type="text" value="Nasi Goreng Spesial"
+                  class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-medium focus:border-brand-600 focus:outline-none" />
+              </div>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Berat Badan (kg)</label>
-                        <input type="number" id="berat" value="55" min="30" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Tinggi Badan (cm)</label>
-                        <input type="number" id="tinggi" value="160" min="100" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
-                    </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Pengali Porsi</label>
+                <div class="grid grid-cols-4 gap-2">
+                  <button type="button" data-portion="0.5" onclick="setSnapPortion(0.5)" class="portion-btn py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50">0.5x</button>
+                  <button type="button" data-portion="1" onclick="setSnapPortion(1)" class="portion-btn py-2 rounded-xl border border-brand-600 bg-brand-50 text-brand-700 text-xs font-bold">1x</button>
+                  <button type="button" data-portion="1.5" onclick="setSnapPortion(1.5)" class="portion-btn py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50">1.5x</button>
+                  <button type="button" data-portion="2" onclick="setSnapPortion(2)" class="portion-btn py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50">2x</button>
                 </div>
+              </div>
 
-                <button type="submit" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-xs shadow transition">
-                    Hitung BMR &amp; TDEE
-                </button>
-            </form>
-
-            <!-- Hasil Perhitungan -->
-            <div id="hasilKalkulator" class="hidden pt-3 border-t border-gray-100 space-y-3">
-                <div class="grid grid-cols-2 gap-2 text-center">
-                    <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                        <span class="text-[10px] text-gray-400 font-semibold uppercase">BMR (Dasar)</span>
-                        <p id="bmrVal" class="text-base font-bold text-gray-800 mt-0.5">1,280 kcal</p>
-                    </div>
-                    <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-100">
-                        <span class="text-[10px] text-brand-700 font-semibold uppercase">TDEE (Kebutuhan)</span>
-                        <p id="tdeeVal" class="text-base font-bold text-brand-700 mt-0.5">1,760 kcal</p>
-                    </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Waktu Makan</label>
+                  <select id="snapMealType" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none">
+                    <option value="Sarapan">Sarapan</option>
+                    <option value="Makan Siang" selected>Makan Siang</option>
+                    <option value="Makan Malam">Makan Malam</option>
+                    <option value="Camilan">Camilan</option>
+                  </select>
                 </div>
-                <button onclick="pakaiTargetBaru()" class="w-full py-2 bg-emerald-600 text-white font-semibold rounded-xl text-xs hover:bg-emerald-700 transition">
-                    Pakai TDEE Ini Sebagai Target Kalori
-                </button>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Estimasi Kalori (kkal)</label>
+                  <input id="snapCalories" type="number" min="0" value="480"
+                    class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold text-slate-900 focus:border-brand-600 focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Karbo (g)</label>
+                  <input id="snapCarbs" type="number" min="0" value="58"
+                    class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Protein (g)</label>
+                  <input id="snapProtein" type="number" min="0" value="16"
+                    class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Lemak (g)</label>
+                  <input id="snapFat" type="number" min="0" value="19"
+                    class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none" />
+                </div>
+              </div>
+
+              <button onclick="saveSnapToLog()" class="w-full mt-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 text-sm shadow-md shadow-brand-600/20 transition">
+                Simpan ke Food Log Tanggal Ini
+              </button>
             </div>
+          </div>
         </div>
+      </section>
 
-        <!-- TAB 3: LOG MAKANAN MANUAL & HAPUS PER ITEM -->
-        <div id="tabMakanan" class="hidden space-y-4">
-            <!-- Form Input -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-3">
-                <div class="flex justify-between items-center">
-                    <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Tambah Makanan Manual</h3>
-                    <button onclick="switchTab('foto')" class="text-[11px] text-brand-600 font-semibold hover:underline flex items-center gap-1">
-                        <i data-lucide="camera" class="w-3 h-3"></i> Gunakan Foto Saja
-                    </button>
-                </div>
-                <form onsubmit="inputManualMakanan(event)" class="space-y-2.5">
-                    <div>
-                        <input type="text" id="namaMakananInput" placeholder="Nama Makanan (misal: Nasi Goreng Telur)" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <select id="kategoriInput" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            <option value="Sarapan">Sarapan</option>
-                            <option value="Makan Siang" selected>Makan Siang</option>
-                            <option value="Makan Malam">Makan Malam</option>
-                            <option value="Camilan">Camilan</option>
-                        </select>
-                        <input type="number" id="kaloriMakananInput" placeholder="Kalori (kcal)" required min="1" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
-                    </div>
-                    <button type="submit" class="w-full py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl shadow transition">
-                        + Simpan Ke Jurnal
-                    </button>
-                </form>
+      <!-- SECTION 3: BMR & TDEE -->
+      <section id="sec-bmr" class="hidden">
+        <div class="grid md:grid-cols-2 gap-6">
+          <form onsubmit="calculateBmrTdee(event)" class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm space-y-4">
+            <h2 class="text-base font-bold text-slate-900">Kalkulator BMR & TDEE (Mifflin-St Jeor)</h2>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Kelamin</label>
+                <select id="bmrGender" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                  <option value="female" selected>Wanita</option>
+                  <option value="male">Pria</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Usia (tahun)</label>
+                <input id="bmrAge" type="number" min="10" max="100" value="21" required
+                  class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+              </div>
             </div>
 
-            <!-- List Log Makanan -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
-                <div class="flex justify-between items-center mb-3">
-                    <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Daftar Makanan (Bisa Dihapus)</h3>
-                    <button onclick="clearDateLogs()" class="text-[11px] text-red-500 hover:underline">Hapus Semua</button>
-                </div>
-                <div id="riwayatList" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-                    <!-- Dynamic Log Items -->
-                </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Berat Badan (kg)</label>
+                <input id="bmrWeight" type="number" min="25" max="250" step="0.1" value="55" required
+                  class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tinggi Badan (cm)</label>
+                <input id="bmrHeight" type="number" min="100" max="240" value="160" required
+                  class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+              </div>
             </div>
+
+            <button type="submit" class="w-full rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 text-sm transition">
+              Hitung Kebutuhan Kalori
+            </button>
+          </form>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="rounded-2xl overflow-hidden relative h-32 bg-emerald-900">
+              <img
+                src="https://images.unsplash.com/photo-1505576399279-565b52d4ac71?auto=format&fit=crop&w=900&q=80"
+                alt="Buah dan bahan makanan sehat"
+                class="w-full h-full object-cover opacity-45"
+              />
+              <div class="absolute inset-0 p-4 flex flex-col justify-end text-white">
+                <span class="text-xs font-semibold text-emerald-200">Estimasi Energi Harian</span>
+                <span class="text-lg font-extrabold">Sesuaikan Target Kalori Anda</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="rounded-2xl bg-slate-50 p-4 border border-slate-100">
+                <span class="text-xs text-slate-500 block">Basal Metabolic Rate</span>
+                <span id="bmrResultValue" class="text-2xl font-extrabold text-slate-900">1.294</span>
+                <span class="text-xs text-slate-500 block">kkal / hari</span>
+              </div>
+              <div class="rounded-2xl bg-emerald-50 p-4 border border-emerald-100">
+                <span class="text-xs text-brand-700 font-semibold block">Estimasi TDEE (1.375x)</span>
+                <span id="tdeeResultValue" class="text-2xl font-extrabold text-brand-700">1.779</span>
+                <span class="text-xs text-brand-700 block">kkal / hari</span>
+              </div>
+            </div>
+
+            <button onclick="applyTdeeAsTarget()" class="w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 text-sm transition">
+              Jadikan TDEE Sebagai Target Harian
+            </button>
+          </div>
         </div>
+      </section>
 
-        <!-- Footer -->
-        <footer class="text-center text-[11px] text-gray-400 pt-2">
-            DietEasy &copy; 2026. Didesain untuk <span class="font-semibold text-gray-500">Nayla Khairani</span>.
-        </footer>
+      <!-- SECTION 4: FOOD LOG -->
+      <section id="sec-log" class="hidden space-y-6">
+        <div class="grid lg:grid-cols-3 gap-6">
+          <!-- Manual Add Form -->
+          <form onsubmit="addManualFood(event)" class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-3.5 h-fit">
+            <h2 class="text-base font-bold text-slate-900">Tambah Makanan Manual</h2>
 
-    </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Makanan</label>
+              <input id="manualName" type="text" required placeholder="Contoh: Salad Buah & Yogurt"
+                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none" />
+            </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-4 right-4 bg-gray-900 text-white px-3.5 py-2 rounded-xl shadow-xl text-xs font-medium transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50">
-        Berhasil diperbarui!
-    </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Waktu Makan</label>
+                <select id="manualMealType" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                  <option value="Sarapan">Sarapan</option>
+                  <option value="Makan Siang" selected>Makan Siang</option>
+                  <option value="Makan Malam">Makan Malam</option>
+                  <option value="Camilan">Camilan</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Kalori (kkal)</label>
+                <input id="manualCal" type="number" min="1" required placeholder="320"
+                  class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none" />
+              </div>
+            </div>
 
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Karbo (g)</label>
+                <input id="manualCarbs" type="number" min="0" value="30" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Protein (g)</label>
+                <input id="manualProtein" type="number" min="0" value="12" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Lemak (g)</label>
+                <input id="manualFat" type="number" min="0" value="8" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-sm" />
+              </div>
+            </div>
 
-    <!-- ================= JAVASCRIPT LOGIC ================= -->
-    <script>
-        // State Management
-        let appState = {
-            currentUser: "Nayla Khairani",
-            calorieTarget: 2000,
-            selectedDate: getTodayStr(),
-            dailyFoodLogs: {},
-            dailyWaterLogs: {}
+            <button type="submit" class="w-full rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 text-sm transition">
+              + Tambahkan ke Jurnal
+            </button>
+          </form>
+
+          <!-- Full Food Log List -->
+          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Daftar Jurnal Makanan</h2>
+                <p id="logDateSubtitle" class="text-xs text-slate-500">Tanggal terpilih</p>
+              </div>
+              <button onclick="clearCurrentDateLog()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 transition">
+                Hapus Log Tanggal Ini
+              </button>
+            </div>
+            <div id="fullFoodLogList" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'dieteasy_prototype_v2';
+
+    const SAMPLE_FOODS = [
+      {
+        id: 'nasgor',
+        name: 'Nasi Goreng Spesial',
+        calories: 480,
+        carbs: 58,
+        protein: 16,
+        fat: 19,
+        confidence: '95%',
+        image: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'gadogado',
+        name: 'Gado-Gado Sayur & Lontong',
+        calories: 410,
+        carbs: 46,
+        protein: 15,
+        fat: 18,
+        confidence: '92%',
+        image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'ayambakar',
+        name: 'Ayam Bakar & Lalapan',
+        calories: 390,
+        carbs: 28,
+        protein: 34,
+        fat: 15,
+        confidence: '94%',
+        image: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80'
+      }
+    ];
+
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now - offset).toISOString().slice(0, 10);
+    }
+
+    function createInitialState() {
+      const today = getTodayISO();
+      return {
+        userName: 'Khairani Amini',
+        targetCalories: 2000,
+        activeDate: today,
+        lastCalculatedTdee: 1779,
+        dailyFoodLogs: {
+          [today]: [
+            {
+              id: 1,
+              name: 'Nasi Goreng Spesial',
+              mealType: 'Sarapan',
+              portion: 1,
+              calories: 480,
+              carbs: 58,
+              protein: 16,
+              fat: 19,
+              image: SAMPLE_FOODS[0].image
+            },
+            {
+              id: 2,
+              name: 'Gado-Gado Sayur & Lontong',
+              mealType: 'Makan Siang',
+              portion: 1,
+              calories: 410,
+              carbs: 46,
+              protein: 15,
+              fat: 18,
+              image: SAMPLE_FOODS[1].image
+            }
+          ]
+        },
+        dailyWaterLogs: {
+          [today]: 4
+        }
+      };
+    }
+
+    let appState = loadState();
+    let snapPortion = 1;
+    let baseSnapNutrition = {
+      calories: 480,
+      carbs: 58,
+      protein: 16,
+      fat: 19,
+      image: SAMPLE_FOODS[0].image
+    };
+    let cameraStream = null;
+    let facingMode = 'environment';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function switchAuthTab(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('tabLogin').className = isLogin
+        ? 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-brand-700 shadow-sm transition'
+        : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('tabRegister').className = !isLogin
+        ? 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-brand-700 shadow-sm transition'
+        : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('nameFieldGroup').classList.toggle('hidden', isLogin);
+      document.getElementById('authSubmitBtn').textContent = isLogin ? 'Masuk ke Dashboard' : 'Daftar & Masuk';
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const customName = document.getElementById('authName').value.trim();
+      const email = document.getElementById('authEmail').value.trim();
+      if (customName) {
+        appState.userName = customName;
+      } else if (email) {
+        appState.userName = email.split('@')[0];
+      }
+      saveState();
+      openDashboard();
+    }
+
+    function openDashboard() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      document.getElementById('displayUserName').textContent = appState.userName;
+      document.getElementById('datePicker').value = appState.activeDate;
+      renderSampleFoods();
+      renderAll();
+      lucide.createIcons();
+    }
+
+    function handleLogout() {
+      stopCamera();
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
+
+    function resetDemoData() {
+      appState = createInitialState();
+      saveState();
+      document.getElementById('datePicker').value = appState.activeDate;
+      renderAll();
+      showToast('Data demo berhasil direset');
+    }
+
+    function switchNav(tabName) {
+      if (tabName !== 'snap') stopCamera();
+      ['overview', 'snap', 'bmr', 'log'].forEach((sec) => {
+        document.getElementById('sec-' + sec).classList.toggle('hidden', sec !== tabName);
+      });
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.nav === tabName;
+        btn.className = active
+          ? 'nav-btn flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-brand-600 text-brand-700 whitespace-nowrap'
+          : 'nav-btn flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap';
+      });
+      lucide.createIcons();
+    }
+
+    function changeDate(deltaDays) {
+      const current = new Date(appState.activeDate + 'T00:00:00');
+      current.setDate(current.getDate() + deltaDays);
+      const iso = current.toISOString().slice(0, 10);
+      appState.activeDate = iso;
+      document.getElementById('datePicker').value = iso;
+      saveState();
+      renderAll();
+    }
+
+    function onDatePickerChange(val) {
+      if (!val) return;
+      appState.activeDate = val;
+      saveState();
+      renderAll();
+    }
+
+    function goToday() {
+      const today = getTodayISO();
+      appState.activeDate = today;
+      document.getElementById('datePicker').value = today;
+      saveState();
+      renderAll();
+    }
+
+    function getFoodsForActiveDate() {
+      if (!appState.dailyFoodLogs[appState.activeDate]) {
+        appState.dailyFoodLogs[appState.activeDate] = [];
+      }
+      return appState.dailyFoodLogs[appState.activeDate];
+    }
+
+    function getWaterForActiveDate() {
+      return appState.dailyWaterLogs[appState.activeDate] || 0;
+    }
+
+    function updateWater(delta) {
+      const current = getWaterForActiveDate();
+      const next = Math.max(0, Math.min(16, current + delta));
+      appState.dailyWaterLogs[appState.activeDate] = next;
+      saveState();
+      renderOverview();
+      showToast(`Hidrasi: ${next} gelas (${next * 250} ml)`);
+    }
+
+    function renderSampleFoods() {
+      const grid = document.getElementById('sampleFoodGrid');
+      grid.innerHTML = SAMPLE_FOODS.map((item) => `
+        <button type="button" onclick="selectSampleFood('${item.id}')"
+          class="group text-left rounded-xl border border-slate-200 hover:border-brand-500 overflow-hidden bg-slate-50 transition">
+          <img src="${item.image}" alt="${item.name}" class="w-full h-20 object-cover group-hover:scale-105 transition duration-200" />
+          <div class="p-2">
+            <span class="block text-[11px] font-bold text-slate-800 truncate">${item.name}</span>
+            <span class="block text-[10px] text-brand-700 font-semibold">${item.calories} kkal</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function selectSampleFood(id) {
+      const food = SAMPLE_FOODS.find((f) => f.id === id);
+      if (!food) return;
+      stopCamera();
+      const preview = document.getElementById('snapPreviewImg');
+      preview.src = food.image;
+      preview.classList.remove('hidden');
+
+      const overlay = document.getElementById('scanOverlay');
+      overlay.classList.remove('hidden');
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        document.getElementById('snapFoodName').value = food.name;
+        document.getElementById('snapConfidence').textContent = `Akurasi ${food.confidence}`;
+        baseSnapNutrition = {
+          calories: food.calories,
+          carbs: food.carbs,
+          protein: food.protein,
+          fat: food.fat,
+          image: food.image
         };
+        setSnapPortion(1);
+        showToast(`Terdeteksi: ${food.name}`);
+      }, 750);
+    }
 
-        let calculatedTDEE = 2000;
-        let currentPhotoDataUrl = null;
-        let baseDetectedNutrients = { kalori: 450, karbo: 50, protein: 20, lemak: 15 };
-        let webcamStream = null;
-        let currentFacingMode = 'environment'; // 'environment' (kamera belakang HP) atau 'user' (depan/webcam)
+    function setSnapPortion(mult) {
+      snapPortion = mult;
+      document.querySelectorAll('.portion-btn').forEach((btn) => {
+        const active = parseFloat(btn.dataset.portion) === mult;
+        btn.className = active
+          ? 'portion-btn py-2 rounded-xl border border-brand-600 bg-brand-50 text-brand-700 text-xs font-bold'
+          : 'portion-btn py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50';
+      });
+      document.getElementById('snapCalories').value = Math.round(baseSnapNutrition.calories * mult);
+      document.getElementById('snapCarbs').value = Math.round(baseSnapNutrition.carbs * mult);
+      document.getElementById('snapProtein').value = Math.round(baseSnapNutrition.protein * mult);
+      document.getElementById('snapFat').value = Math.round(baseSnapNutrition.fat * mult);
+    }
 
-        // Basis Data Referensi Makanan Lokal & Umum untuk Simulasi Klasifikasi Citra
-        const foodRecognitionDB = [
-            { keywords: ['nasi', 'goreng', 'fried'], nama: 'Nasi Goreng Spesial', kalori: 480, karbo: 58, protein: 16, lemak: 19, conf: '96.2%' },
-            { keywords: ['ayam', 'bakar', 'panggang', 'chicken'], nama: 'Ayam Bakar Dada + Lalapan', kalori: 320, karbo: 12, protein: 38, lemak: 13, conf: '95.4%' },
-            { keywords: ['gado', 'sayur', 'salad', 'pecel'], nama: 'Gado-Gado Bumbu Kacang', kalori: 350, karbo: 34, protein: 14, lemak: 18, conf: '93.8%' },
-            { keywords: ['sate', 'tusuk'], nama: 'Sate Ayam Madura (10 Tusuk)', kalori: 410, karbo: 22, protein: 34, lemak: 20, conf: '94.5%' },
-            { keywords: ['bakso', 'mie', 'soto'], nama: 'Semangkuk Bakso Daging Sapi', kalori: 380, karbo: 42, protein: 21, lemak: 14, conf: '92.9%' },
-            { keywords: ['pisang', 'oat', 'buah', 'apel'], nama: 'Smoothie Bowl Pisang & Oat', kalori: 270, karbo: 48, protein: 8, lemak: 5, conf: '97.1%' },
-            { keywords: ['burger', 'pizza', 'kentang'], nama: 'Beef Burger & Kentang', kalori: 620, karbo: 54, protein: 26, lemak: 32, conf: '95.0%' }
-        ];
-
-        function getTodayStr() {
-            const today = new Date();
-            const yyyy = today.getFullYear();
-            const mm = String(today.getMonth() + 1).padStart(2, '0');
-            const dd = String(today.getDate()).padStart(2, '0');
-            return `${yyyy}-${mm}-${dd}`;
-        }
-
-        // Initialization
-        window.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
-            document.getElementById('datePicker').value = appState.selectedDate;
-
-            const today = appState.selectedDate;
-            appState.dailyFoodLogs[today] = [
-                { id: 101, nama: 'Oatmeal Pisang & Madu', kategori: 'Sarapan', kalori: 250, source: 'manual' },
-                { id: 102, nama: 'Dada Ayam Panggang', kategori: 'Makan Siang', kalori: 450, source: 'foto' }
-            ];
-            appState.dailyWaterLogs[today] = 4;
-
-            updateDashboard();
+    async function startCamera() {
+      try {
+        stopCamera();
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode },
+          audio: false
         });
+        const video = document.getElementById('cameraVideo');
+        video.srcObject = cameraStream;
+        video.classList.remove('hidden');
+        document.getElementById('snapPreviewImg').classList.add('hidden');
 
-        // Authentication Toggle
-        function toggleAuth(type) {
-            const isLogin = type === 'login';
-            document.getElementById('tabBtnLogin').className = isLogin 
-                ? "flex-1 py-1.5 rounded-lg bg-white text-brand-700 shadow-sm transition"
-                : "flex-1 py-1.5 rounded-lg text-gray-500 hover:text-gray-800 transition";
-            document.getElementById('tabBtnRegister').className = !isLogin 
-                ? "flex-1 py-1.5 rounded-lg bg-white text-brand-700 shadow-sm transition"
-                : "flex-1 py-1.5 rounded-lg text-gray-500 hover:text-gray-800 transition";
+        document.getElementById('btnStartCamera').classList.add('hidden');
+        document.getElementById('btnCapturePhoto').classList.remove('hidden');
+        document.getElementById('btnSwitchCamera').classList.remove('hidden');
+        document.getElementById('btnStopCamera').classList.remove('hidden');
+      } catch (err) {
+        showToast('Kamera tidak tersedia/diizinkan. Gunakan "Pilih Galeri" atau sampel.');
+      }
+    }
 
-            document.getElementById('formLogin').classList.toggle('hidden', !isLogin);
-            document.getElementById('formRegister').classList.toggle('hidden', isLogin);
-        }
+    function switchCamera() {
+      facingMode = facingMode === 'environment' ? 'user' : 'environment';
+      startCamera();
+    }
 
-        function handleAuth(event) {
-            event.preventDefault();
-            const regName = document.getElementById('regName').value;
-            if (regName) appState.currentUser = regName;
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((t) => t.stop());
+        cameraStream = null;
+      }
+      document.getElementById('cameraVideo').classList.add('hidden');
+      document.getElementById('snapPreviewImg').classList.remove('hidden');
+      document.getElementById('btnStartCamera').classList.remove('hidden');
+      document.getElementById('btnCapturePhoto').classList.add('hidden');
+      document.getElementById('btnSwitchCamera').classList.add('hidden');
+      document.getElementById('btnStopCamera').classList.add('hidden');
+    }
 
-            document.getElementById('userNameDisplay').innerText = appState.currentUser;
-            document.getElementById('authScreen').classList.add('hidden');
-            document.getElementById('appLayout').classList.remove('hidden');
-            showToast("Selamat datang " + appState.currentUser + "!");
-        }
+    function capturePhoto() {
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      stopCamera();
 
-        function logout() {
-            stopWebcam();
-            document.getElementById('appLayout').classList.add('hidden');
-            document.getElementById('authScreen').classList.remove('hidden');
-        }
+      const img = document.getElementById('snapPreviewImg');
+      img.src = dataUrl;
+      img.classList.remove('hidden');
+      baseSnapNutrition.image = dataUrl;
 
-        // Tab Navigation
-        function switchTab(tabName) {
-            if (tabName !== 'foto') {
-                stopWebcam();
-            }
-            const tabs = ['Ringkasan', 'Foto', 'Kalkulator', 'Makanan'];
-            tabs.forEach(t => {
-                document.getElementById('tab' + t).classList.add('hidden');
-                document.getElementById('tabBtn' + t).className = "py-2 px-1 rounded-xl hover:text-gray-900 transition flex items-center justify-center gap-1";
-            });
+      const overlay = document.getElementById('scanOverlay');
+      overlay.classList.remove('hidden');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        document.getElementById('snapFoodName').value = 'Hidangan Foto Kamera';
+        setSnapPortion(1);
+        showToast('Foto berhasil dipindai');
+      }, 750);
+    }
 
-            const activeKey = tabName.charAt(0).toUpperCase() + tabName.slice(1);
-            document.getElementById('tab' + activeKey).classList.remove('hidden');
-            document.getElementById('tabBtn' + activeKey).className = "py-2 px-1 rounded-xl bg-white text-brand-700 shadow-sm transition flex items-center justify-center gap-1";
-            lucide.createIcons();
-        }
+    function handleFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      stopCamera();
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = document.getElementById('snapPreviewImg');
+        img.src = reader.result;
+        img.classList.remove('hidden');
+        baseSnapNutrition.image = reader.result;
 
-        // ================= FITUR KAMERA PINTAR (HP & LAPTOP) =================
-        async function openCameraSmart() {
-            stopWebcam();
+        const overlay = document.getElementById('scanOverlay');
+        overlay.classList.remove('hidden');
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          document.getElementById('snapFoodName').value = file.name.replace(/\.[^/.]+$/, '');
+          setSnapPortion(1);
+          showToast('Foto galeri siap disimpan');
+        }, 650);
+      };
+      reader.readAsDataURL(file);
+    }
 
-            // 1. Coba buka stream kamera langsung via WebRTC (Berfungsi di Laptop & HP HTTPS/localhost)
-            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                try {
-                    webcamStream = await navigator.mediaDevices.getUserMedia({
-                        video: { facingMode: { ideal: currentFacingMode } },
-                        audio: false
-                    });
-                    const videoEl = document.getElementById('webcamVideo');
-                    videoEl.srcObject = webcamStream;
-                    await videoEl.play();
+    function saveSnapToLog() {
+      const name = document.getElementById('snapFoodName').value.trim() || 'Makanan Hasil Snap';
+      const mealType = document.getElementById('snapMealType').value;
+      const calories = Number(document.getElementById('snapCalories').value) || 0;
+      const carbs = Number(document.getElementById('snapCarbs').value) || 0;
+      const protein = Number(document.getElementById('snapProtein').value) || 0;
+      const fat = Number(document.getElementById('snapFat').value) || 0;
 
-                    document.getElementById('liveCameraBox').classList.remove('hidden');
-                    document.getElementById('uploadDropzone').classList.add('hidden');
-                    lucide.createIcons();
-                    showToast("Kamera aktif! Arahkan ke makanan lalu klik Jepret.");
-                    return;
-                } catch (err) {
-                    console.warn("WebRTC getUserMedia tidak tersedia / ditolak:", err);
-                }
-            }
+      const foods = getFoodsForActiveDate();
+      foods.unshift({
+        id: Date.now(),
+        name,
+        mealType,
+        portion: snapPortion,
+        calories,
+        carbs,
+        protein,
+        fat,
+        image: baseSnapNutrition.image || SAMPLE_FOODS[0].image
+      });
+      saveState();
+      renderAll();
+      showToast(`"${name}" ditambahkan ke Food Log`);
+      switchNav('overview');
+    }
 
-            // 2. Fallback otomatis: buka kamera bawaan HP (<input capture="environment">) atau pemilih berkas
-            showToast("Membuka kamera perangkat / pemilih gambar...");
-            document.getElementById('cameraInput').click();
-        }
+    function addManualFood(e) {
+      e.preventDefault();
+      const name = document.getElementById('manualName').value.trim();
+      const mealType = document.getElementById('manualMealType').value;
+      const calories = Number(document.getElementById('manualCal').value) || 0;
+      const carbs = Number(document.getElementById('manualCarbs').value) || 0;
+      const protein = Number(document.getElementById('manualProtein').value) || 0;
+      const fat = Number(document.getElementById('manualFat').value) || 0;
+      if (!name || calories <= 0) return;
 
-        async function switchCameraFacing() {
-            currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
-            await openCameraSmart();
-        }
+      getFoodsForActiveDate().unshift({
+        id: Date.now(),
+        name,
+        mealType,
+        portion: 1,
+        calories,
+        carbs,
+        protein,
+        fat,
+        image: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=400&q=80'
+      });
 
-        function captureWebcamPhoto() {
-            const videoEl = document.getElementById('webcamVideo');
-            const canvasEl = document.getElementById('webcamCanvas');
-            if (!videoEl || !videoEl.videoWidth) {
-                showToast("Menunggu kamera siap...");
-                return;
-            }
+      document.getElementById('manualName').value = '';
+      document.getElementById('manualCal').value = '';
+      saveState();
+      renderAll();
+      showToast(`"${name}" tersimpan`);
+    }
 
-            canvasEl.width = videoEl.videoWidth;
-            canvasEl.height = videoEl.videoHeight;
-            const ctx = canvasEl.getContext('2d');
-            ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+    function deleteFoodItem(id) {
+      const updated = getFoodsForActiveDate().filter((item) => item.id !== id);
+      appState.dailyFoodLogs[appState.activeDate] = updated;
+      saveState();
+      renderAll();
+      showToast('Item dihapus');
+    }
 
-            const dataUrl = canvasEl.toDataURL('image/jpeg', 0.9);
-            stopWebcam();
-            currentPhotoDataUrl = dataUrl;
-            startFoodScan(dataUrl, 'camera_capture.jpg');
-        }
+    function clearCurrentDateLog() {
+      appState.dailyFoodLogs[appState.activeDate] = [];
+      saveState();
+      renderAll();
+      showToast('Log tanggal ini dikosongkan');
+    }
 
-        function stopWebcam() {
-            if (webcamStream) {
-                webcamStream.getTracks().forEach(track => track.stop());
-                webcamStream = null;
-            }
-            const videoEl = document.getElementById('webcamVideo');
-            if (videoEl) videoEl.srcObject = null;
+    function calculateBmrTdee(e) {
+      e.preventDefault();
+      const gender = document.getElementById('bmrGender').value;
+      const age = Number(document.getElementById('bmrAge').value);
+      const weight = Number(document.getElementById('bmrWeight').value);
+      const height = Number(document.getElementById('bmrHeight').value);
 
-            const liveBox = document.getElementById('liveCameraBox');
-            const dropzone = document.getElementById('uploadDropzone');
-            if (liveBox) liveBox.classList.add('hidden');
-            if (dropzone) dropzone.classList.remove('hidden');
-        }
+      const bmrBase = 10 * weight + 6.25 * height - 5 * age;
+      const bmr = Math.round(gender === 'male' ? bmrBase + 5 : bmrBase - 161);
+      const tdee = Math.round(bmr * 1.375);
 
-        function handleImageUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
+      appState.lastCalculatedTdee = tdee;
+      document.getElementById('bmrResultValue').textContent = bmr.toLocaleString('id-ID');
+      document.getElementById('tdeeResultValue').textContent = tdee.toLocaleString('id-ID');
+      saveState();
+      showToast(`BMR ${bmr} kkal • TDEE ${tdee} kkal`);
+    }
 
-            stopWebcam();
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                currentPhotoDataUrl = e.target.result;
-                startFoodScan(currentPhotoDataUrl, file.name);
-            };
-            reader.readAsDataURL(file);
-        }
+    function applyTdeeAsTarget() {
+      appState.targetCalories = appState.lastCalculatedTdee || 2000;
+      saveState();
+      renderOverview();
+      showToast(`Target harian diubah menjadi ${appState.targetCalories} kkal`);
+      switchNav('overview');
+    }
 
-        function simulateSampleFood(sampleKey) {
-            stopWebcam();
-            const sampleConfigs = {
-                nasi_goreng: {
-                    label: 'Nasi Goreng Telur Mata Sapi',
-                    bg: '#f59e0b',
-                    accent: '#b45309',
-                    item: { nama: 'Nasi Goreng Spesial', kalori: 480, karbo: 58, protein: 16, lemak: 19, conf: '96.4%' }
-                },
-                gado_gado: {
-                    label: 'Gado-Gado Sayur & Telur',
-                    bg: '#10b981',
-                    accent: '#047857',
-                    item: { nama: 'Gado-Gado Bumbu Kacang', kalori: 350, karbo: 34, protein: 14, lemak: 18, conf: '94.1%' }
-                },
-                ayam_bakar: {
-                    label: 'Ayam Bakar Dada + Lalapan',
-                    bg: '#ef4444',
-                    accent: '#991b1b',
-                    item: { nama: 'Ayam Bakar Dada + Lalapan', kalori: 320, karbo: 12, protein: 38, lemak: 13, conf: '95.8%' }
-                }
-            };
+    function foodRowHtml(item, showDelete = false) {
+      return `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-100 bg-slate-50/70">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${item.image}" alt="${item.name}" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200" />
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-slate-900 truncate">${item.name}</p>
+              <p class="text-xs text-slate-500">
+                ${item.mealType} • ${item.portion}x • K:${item.carbs}g P:${item.protein}g L:${item.fat}g
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-sm font-extrabold text-brand-700">${item.calories} kkal</span>
+            ${showDelete ? `
+              <button onclick="deleteFoodItem(${item.id})" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition" title="Hapus">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
 
-            const cfg = sampleConfigs[sampleKey];
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="340" viewBox="0 0 600 340">
-                <rect width="600" height="340" fill="${cfg.bg}" fill-opacity="0.18"/>
-                <circle cx="300" cy="160" r="95" fill="#ffffff" stroke="${cfg.accent}" stroke-width="6"/>
-                <circle cx="300" cy="160" r="72" fill="${cfg.bg}" fill-opacity="0.85"/>
-                <rect x="195" y="55" width="210" height="210" rx="16" fill="none" stroke="#10b981" stroke-width="3" stroke-dasharray="10 6"/>
-                <text x="300" y="295" font-family="Inter, sans-serif" font-size="16" font-weight="bold" fill="#1f2937" text-anchor="middle">${cfg.label}</text>
-            </svg>`;
-            const dataUrl = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-            currentPhotoDataUrl = dataUrl;
-            startFoodScan(dataUrl, sampleKey, cfg.item);
-        }
+    function renderOverview() {
+      const foods = getFoodsForActiveDate();
+      const water = getWaterForActiveDate();
+      const target = appState.targetCalories || 2000;
 
-        function startFoodScan(imageSrc, fileName, presetFood = null) {
-            document.getElementById('previewContainer').classList.remove('hidden');
-            document.getElementById('foodPreviewImg').src = imageSrc;
-            document.getElementById('scanningOverlay').classList.remove('hidden');
-            document.getElementById('aiResultCard').classList.add('hidden');
-            document.getElementById('detectionBadge').classList.add('hidden');
-            lucide.createIcons();
+      const consumed = foods.reduce((acc, f) => acc + (Number(f.calories) || 0), 0);
+      const carbs = foods.reduce((acc, f) => acc + (Number(f.carbs) || 0), 0);
+      const protein = foods.reduce((acc, f) => acc + (Number(f.protein) || 0), 0);
+      const fat = foods.reduce((acc, f) => acc + (Number(f.fat) || 0), 0);
 
-            setTimeout(() => {
-                document.getElementById('scanningOverlay').classList.add('hidden');
-                document.getElementById('detectionBadge').classList.remove('hidden');
-                document.getElementById('aiResultCard').classList.remove('hidden');
+      const remaining = target - consumed;
+      const pct = Math.min(100, Math.round((consumed / target) * 100));
 
-                let matched = presetFood;
-                if (!matched) {
-                    const lowerName = (fileName || '').toLowerCase();
-                    matched = foodRecognitionDB.find(f => f.keywords.some(k => lowerName.includes(k)));
-                    if (!matched) {
-                        matched = foodRecognitionDB[Math.floor(Math.random() * foodRecognitionDB.length)];
-                    }
-                }
+      document.getElementById('activeDateBadge').innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${appState.activeDate}`;
+      document.getElementById('heroTargetCal').textContent = target.toLocaleString('id-ID');
+      document.getElementById('statConsumed').textContent = consumed.toLocaleString('id-ID');
+      document.getElementById('statTarget').textContent = target.toLocaleString('id-ID');
+      document.getElementById('calorieProgressBar').style.width = pct + '%';
+      document.getElementById('statRemainingText').textContent =
+        remaining >= 0
+          ? `Sisa ${remaining.toLocaleString('id-ID')} kkal (${pct}%)`
+          : `Surplus ${Math.abs(remaining).toLocaleString('id-ID')} kkal (${pct}%)`;
 
-                baseDetectedNutrients = {
-                    kalori: matched.kalori,
-                    karbo: matched.karbo,
-                    protein: matched.protein,
-                    lemak: matched.lemak
-                };
+      document.getElementById('statCarbs').textContent = carbs + 'g';
+      document.getElementById('statProtein').textContent = protein + 'g';
+      document.getElementById('statFat').textContent = fat + 'g';
 
-                document.getElementById('confidenceText').innerText = `Terdeteksi (${matched.conf})`;
-                document.getElementById('detectedFoodName').value = matched.nama;
-                document.getElementById('detectedPortion').value = "1";
-                document.getElementById('detectedCalories').value = matched.kalori;
-                document.getElementById('macroCarb').innerText = matched.karbo + ' g';
-                document.getElementById('macroProtein').innerText = matched.protein + ' g';
-                document.getElementById('macroFat').innerText = matched.lemak + ' g';
+      document.getElementById('statWaterText').textContent = `${water} / 8 Gelas`;
+      document.getElementById('statWaterMl').textContent = `${water * 250} ml dari 2000 ml`;
 
-                lucide.createIcons();
-                showToast("Makanan berhasil dikenali dari foto!");
-            }, 1300);
-        }
+      const listEl = document.getElementById('overviewFoodList');
+      if (foods.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">Belum ada catatan makanan pada tanggal ini.</p>`;
+      } else {
+        listEl.innerHTML = foods.slice(0, 4).map((f) => foodRowHtml(f, false)).join('');
+      }
+    }
 
-        function recalculatePortionCalories() {
-            const mult = parseFloat(document.getElementById('detectedPortion').value) || 1;
-            document.getElementById('detectedCalories').value = Math.round(baseDetectedNutrients.kalori * mult);
-            document.getElementById('macroCarb').innerText = Math.round(baseDetectedNutrients.karbo * mult) + ' g';
-            document.getElementById('macroProtein').innerText = Math.round(baseDetectedNutrients.protein * mult) + ' g';
-            document.getElementById('macroFat').innerText = Math.round(baseDetectedNutrients.lemak * mult) + ' g';
-        }
+    function renderFoodLog() {
+      const foods = getFoodsForActiveDate();
+      document.getElementById('logDateSubtitle').textContent = `Tanggal aktif: ${appState.activeDate} (${foods.length} item)`;
+      const listEl = document.getElementById('fullFoodLogList');
+      if (foods.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">Jurnal makanan kosong pada tanggal ${appState.activeDate}.</p>`;
+      } else {
+        listEl.innerHTML = foods.map((f) => foodRowHtml(f, true)).join('');
+      }
+    }
 
-        function savePhotoFoodLog() {
-            const nama = document.getElementById('detectedFoodName').value.trim();
-            const porsi = document.getElementById('detectedPortion').value;
-            const kategori = document.getElementById('detectedCategory').value;
-            const kalori = parseInt(document.getElementById('detectedCalories').value) || 0;
+    function renderAll() {
+      renderOverview();
+      renderFoodLog();
+      lucide.createIcons();
+    }
 
-            if (!nama || kalori <= 0) {
-                showToast("Pastikan nama makanan dan kalori valid.");
-                return;
-            }
-
-            const labelPorsi = porsi !== "1" ? ` (${porsi} porsi)` : "";
-            const currentLogs = getCurrentLogs();
-            currentLogs.unshift({
-                id: Date.now(),
-                nama: nama + labelPorsi,
-                kategori: kategori,
-                kalori: kalori,
-                source: 'foto',
-                photo: currentPhotoDataUrl
-            });
-
-            resetPhotoScan();
-            updateDashboard();
-            switchTab('ringkasan');
-            showToast("Foto makanan berhasil disimpan ke jurnal!");
-        }
-
-        function resetPhotoScan() {
-            currentPhotoDataUrl = null;
-            document.getElementById('cameraInput').value = '';
-            document.getElementById('galleryInput').value = '';
-            document.getElementById('previewContainer').classList.add('hidden');
-            document.getElementById('aiResultCard').classList.add('hidden');
-        }
-
-        // Multi-Date Navigation
-        function onDateChange(e) {
-            appState.selectedDate = e.target.value;
-            updateDashboard();
-        }
-
-        function changeDate(offsetDays) {
-            const current = new Date(appState.selectedDate);
-            current.setDate(current.getDate() + offsetDays);
-
-            const yyyy = current.getFullYear();
-            const mm = String(current.getMonth() + 1).padStart(2, '0');
-            const dd = String(current.getDate()).padStart(2, '0');
-
-            appState.selectedDate = `${yyyy}-${mm}-${dd}`;
-            document.getElementById('datePicker').value = appState.selectedDate;
-            updateDashboard();
-        }
-
-        function goToday() {
-            appState.selectedDate = getTodayStr();
-            document.getElementById('datePicker').value = appState.selectedDate;
-            updateDashboard();
-        }
-
-        // Getters for Current Date Data
-        function getCurrentLogs() {
-            if (!appState.dailyFoodLogs[appState.selectedDate]) {
-                appState.dailyFoodLogs[appState.selectedDate] = [];
-            }
-            return appState.dailyFoodLogs[appState.selectedDate];
-        }
-
-        function getCurrentWater() {
-            if (appState.dailyWaterLogs[appState.selectedDate] === undefined) {
-                appState.dailyWaterLogs[appState.selectedDate] = 0;
-            }
-            return appState.dailyWaterLogs[appState.selectedDate];
-        }
-
-        // Dashboard Updates
-        function updateDashboard() {
-            const currentLogs = getCurrentLogs();
-            const totalKalori = currentLogs.reduce((sum, item) => sum + item.kalori, 0);
-
-            const sisa = Math.max(0, appState.calorieTarget - totalKalori);
-            const persen = Math.min(100, Math.round((totalKalori / appState.calorieTarget) * 100));
-
-            document.getElementById('targetKaloriText').innerText = appState.calorieTarget.toLocaleString();
-            document.getElementById('sisaKaloriText').innerText = sisa.toLocaleString();
-            document.getElementById('terkonsumsiText').innerText = totalKalori.toLocaleString() + ' kcal';
-            document.getElementById('persenText').innerText = persen + '%';
-            document.getElementById('progressBar').style.width = persen + '%';
-
-            // Water UI
-            const water = getCurrentWater();
-            document.getElementById('gelasAir').innerText = water;
-            document.getElementById('mlAir').innerText = water * 250;
-
-            renderFoodLists();
-        }
-
-        // Water Tracker
-        function adjustWater(delta) {
-            let current = getCurrentWater();
-            current = Math.max(0, Math.min(8, current + delta));
-            appState.dailyWaterLogs[appState.selectedDate] = current;
-            updateDashboard();
-        }
-
-        // BMR Calculator
-        function hitungBMR(e) {
-            e.preventDefault();
-            const gender = document.getElementById('gender').value;
-            const usia = parseFloat(document.getElementById('usia').value);
-            const bb = parseFloat(document.getElementById('berat').value);
-            const tb = parseFloat(document.getElementById('tinggi').value);
-
-            let bmr = (10 * bb) + (6.25 * tb) - (5 * usia);
-            bmr = gender === 'male' ? bmr + 5 : bmr - 161;
-
-            calculatedTDEE = Math.round(bmr * 1.375);
-
-            document.getElementById('bmrVal').innerText = Math.round(bmr).toLocaleString() + ' kcal';
-            document.getElementById('tdeeVal').innerText = calculatedTDEE.toLocaleString() + ' kcal';
-            document.getElementById('hasilKalkulator').classList.remove('hidden');
-        }
-
-        function pakaiTargetBaru() {
-            appState.calorieTarget = calculatedTDEE;
-            updateDashboard();
-            switchTab('ringkasan');
-            showToast("Target kalori diubah menjadi " + calculatedTDEE + " kcal!");
-        }
-
-        // Food Log Handlers
-        function inputManualMakanan(e) {
-            e.preventDefault();
-            const nama = document.getElementById('namaMakananInput').value;
-            const kategori = document.getElementById('kategoriInput').value;
-            const kalori = parseInt(document.getElementById('kaloriMakananInput').value);
-
-            const currentLogs = getCurrentLogs();
-            currentLogs.unshift({ id: Date.now(), nama, kategori, kalori, source: 'manual' });
-
-            document.getElementById('namaMakananInput').value = '';
-            document.getElementById('kaloriMakananInput').value = '';
-
-            updateDashboard();
-            showToast("Makanan ditambahkan!");
-        }
-
-        function deleteLogItem(id) {
-            let currentLogs = getCurrentLogs();
-            appState.dailyFoodLogs[appState.selectedDate] = currentLogs.filter(i => i.id !== id);
-            updateDashboard();
-            showToast("Item makanan dihapus.");
-        }
-
-        function clearDateLogs() {
-            appState.dailyFoodLogs[appState.selectedDate] = [];
-            updateDashboard();
-            showToast("Semua log tanggal ini telah dihapus.");
-        }
-
-        // Render Lists
-        function renderFoodLists() {
-            const currentLogs = getCurrentLogs();
-            const summaryContainer = document.getElementById('dashboardFoodList');
-            const fullContainer = document.getElementById('riwayatList');
-
-            summaryContainer.innerHTML = '';
-            fullContainer.innerHTML = '';
-
-            if (currentLogs.length === 0) {
-                summaryContainer.innerHTML = `<p class="text-xs text-gray-400 text-center py-2">Belum ada makanan dicatat untuk tanggal ini.</p>`;
-                fullContainer.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">Belum ada log makanan.</p>`;
-                return;
-            }
-
-            // Summary List (Dashboard)
-            currentLogs.slice(0, 3).forEach(item => {
-                const el = document.createElement('div');
-                el.className = "flex justify-between items-center p-2.5 rounded-xl bg-gray-50 border border-gray-100 text-xs";
-                const badge = item.source === 'foto' 
-                    ? `<span class="inline-flex items-center gap-0.5 text-[9px] bg-emerald-100 text-brand-700 font-semibold px-1.5 py-0.5 rounded ml-1">Foto AI</span>` 
-                    : '';
-                el.innerHTML = `
-                    <div class="flex items-center gap-2.5">
-                        ${item.photo ? `<img src="${item.photo}" class="w-8 h-8 rounded-lg object-cover border border-gray-200">` : ''}
-                        <div>
-                            <p class="font-medium text-gray-800">${item.nama} ${badge}</p>
-                            <span class="text-[10px] text-gray-400">${item.kategori}</span>
-                        </div>
-                    </div>
-                    <span class="font-bold text-brand-600">+${item.kalori} kcal</span>
-                `;
-                summaryContainer.appendChild(el);
-            });
-
-            // Full List (Log Makanan Tab with Delete button)
-            currentLogs.forEach(item => {
-                const el = document.createElement('div');
-                el.className = "flex justify-between items-center p-2.5 rounded-xl bg-gray-50 border border-gray-100 text-xs";
-                const badge = item.source === 'foto' 
-                    ? `<span class="inline-flex items-center gap-0.5 text-[9px] bg-emerald-100 text-brand-700 font-semibold px-1.5 py-0.5 rounded ml-1">Foto AI</span>` 
-                    : '';
-                el.innerHTML = `
-                    <div class="flex items-center gap-2.5">
-                        ${item.photo ? `<img src="${item.photo}" class="w-9 h-9 rounded-lg object-cover border border-gray-200">` : ''}
-                        <div>
-                            <p class="font-semibold text-gray-800">${item.nama} ${badge}</p>
-                            <span class="text-[10px] text-gray-400">${item.kategori}</span>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <span class="font-bold text-brand-600">+${item.kalori} kcal</span>
-                        <button onclick="deleteLogItem(${item.id})" class="text-gray-400 hover:text-red-500 p-1 rounded transition" title="Hapus Item">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
-                `;
-                fullContainer.appendChild(el);
-            });
-            lucide.createIcons();
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.innerText = msg;
-            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
-            setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
-            }, 2500);
-        }
-    </script>
+    // Auto-show dashboard on initial load for quick prototype testing
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('datePicker').value = appState.activeDate;
+      renderSampleFoods();
+      openDashboard();
+    });
+  </script>
 </body>
 </html>
